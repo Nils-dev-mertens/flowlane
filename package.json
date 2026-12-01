@@ -30,6 +30,10 @@
     "developer-tools"
   ],
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Nils-dev-mertens/flowlane.git"
+  },
   "engines": {
     "node": ">=18"
   },
