@@ -95,9 +95,9 @@ Because `test.yml` is PR-only, direct pushes to `main` are covered by `publish.y
 
 ## Publishing
 
-Publishing to npm is handled automatically by the GitHub Actions workflow on every push to `main`. The workflow authenticates with the `NPM_TOKEN` GitHub secret, verifies npm access, runs all tests and the build, publishes only when those steps pass, and only then persists the version bump. If a previous publish failed after its version bump was pushed, the workflow reuses that unpublished version instead of incrementing again.
+Publishing to npm is handled automatically by the GitHub Actions workflow on every push to `main`. The workflow uses npm **trusted publishing** (OIDC): the job has `id-token: write`, so GitHub mints a short-lived token for `npm publish` and no long-lived npm credential is stored in GitHub secrets. It runs all tests and the build, publishes only when those steps pass, and only then persists the version bump. If a previous publish failed after its version bump was pushed, the workflow reuses that unpublished version instead of incrementing again.
 
-Create a **granular npm access token** with read/write access to the `flowlane` package and enable 2FA bypass if npm requires it for automation publishing. Store the token in the GitHub repository under **Settings → Secrets and variables → Actions → New repository secret** with the exact name `NPM_TOKEN`. Never commit the token or print it in logs. The workflow passes it through `NODE_AUTH_TOKEN` only to npm commands.
+One-time setup on npmjs.com: on the `flowlane` package page, add a **trusted publisher** for GitHub Actions pointing at this repository's `.github/workflows/publish.yml` on branch `main`. After that no `NPM_TOKEN` secret is needed, so expiring granular access tokens (like the old `flowlanepublish` token) can no longer break releases. If classic token publishing is ever needed again, create a granular token with read/write access to `flowlane`, store it as the `NPM_TOKEN` Actions secret, pass it via `NODE_AUTH_TOKEN` only to npm commands, and rotate it before it expires — never commit the token or print it in logs.
 
 If tests fail, the publish step is never reached. The version commit and push also happen only after npm publish succeeds.
 
