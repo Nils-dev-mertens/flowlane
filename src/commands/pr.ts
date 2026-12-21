@@ -10,6 +10,7 @@ import type { IPRService }     from '../services/interfaces/IPRService';
 import type { IGitService }    from '../services/interfaces/IGitService';
 import type { PullRequest }    from '../types';
 import { runHook }             from '../utils/hooks';
+import { buildPRDescription }  from '../utils/prDescription';
 import { safeSpinner }         from '../utils/tty';
 
 export interface PROptions {
@@ -115,7 +116,7 @@ export async function prCommand(
     pr = await prSvc.createPR({
       ticketId,
       title:        ticket.title,
-      description:  buildDescription(ticket.id, ticket.title, ticket.url, cfg.getVcsProvider()),
+      description:  buildPRDescription(ticket.id, ticket.title, ticket.url, cfg.getVcsProvider()),
       sourceBranch,
       targetBranch,
       isDraft,
@@ -140,32 +141,4 @@ export async function prCommand(
   });
 
   return pr;
-}
-
-// ── helpers ──────────────────────────────────────────────────────────────────
-
-function buildDescription(id: string, title: string, url: string | undefined, vcsProvider: string): string {
-  // GitHub only links/auto-closes an issue when a closing keyword is directly
-  // followed by the `#id` (e.g. `Closes #28`); extra words in between break the
-  // parser. Azure DevOps links via the PR's workItemRefs, so its body text is
-  // only descriptive.
-  const closesLine = vcsProvider === 'github'
-    ? `Closes #${id}`
-    : `Closes work item #${id}`;
-  return [
-    '## Summary',
-    '',
-    `${closesLine}: ${title}`,
-    url ? `Work item: ${url}` : '',
-    '',
-    '## Changes',
-    '',
-    '<!-- Describe your changes here -->',
-    '',
-    '## Test Plan',
-    '',
-    '<!-- How was this tested? -->',
-  ]
-    .filter((l) => l !== undefined)
-    .join('\n');
 }
