@@ -353,6 +353,33 @@ flowlane config list --json | jq '.org'
 
 ---
 
+## AI agents (MCP)
+
+`flowlane mcp` starts a local [Model Context Protocol](https://modelcontextprotocol.io) server on stdio, so an agent calls flowlane as typed tools instead of shelling out and parsing terminal output.
+
+```bash
+# Claude Code
+claude mcp add flowlane -- flowlane mcp
+```
+
+```json
+{
+  "mcpServers": {
+    "flowlane": {
+      "command": "flowlane",
+      "args": ["mcp"],
+      "cwd": "/absolute/path/to/your/repo"
+    }
+  }
+}
+```
+
+The server is local-only — JSON-RPC over the stdio of the process your client spawns, no port and no network listener — and it reuses the profile and credentials you already set up with `flowlane init`. It exposes ticket listing, reading, creation and status changes, the full `start` workflow, PR creation and listing, review threads, and PR comments; ticket and PR IDs default to the current branch. `cwd` decides which repository the branch and PR tools act on.
+
+See [docs/mcp.md](./docs/mcp.md) for the tool reference, the design trade-offs behind shipping MCP in the CLI, and how to add a tool.
+
+---
+
 ## Configuration reference
 
 Global config is stored at `~/.config/flowlane/config.json` and supports multiple named profiles. A `.flowlane` file in the repo root overrides any value for that repo.
