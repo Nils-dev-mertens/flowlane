@@ -71,12 +71,15 @@ src/
 │   ├── github/           GitHub REST/GraphQL client, issue, and PR services
 │   ├── jira/             Jira REST v3 client and ticket service (ticket-only)
 │   └── git/              GitService — wraps git CLI via child_process
+├── mcp/                  Local MCP server — protocol, stdio transport, tool registry
 ├── commands/             One file per CLI command
 └── utils/
     ├── branch.ts         Branch name generation and ticket ID parsing
     ├── azureBoard.ts     Fetch board columns via Azure DevOps Work API
     └── boardStatusFix.ts Interactive recovery when a status update fails
 ```
+
+`flowlane mcp` (`src/commands/mcp.ts`) starts a Model Context Protocol server over stdio. `src/mcp/server.ts` is the transport-agnostic JSON-RPC dispatcher (`initialize`, `ping`, `tools/list`, `tools/call`), `src/mcp/stdio.ts` owns the newline-delimited framing and keeps stdout reserved for protocol frames, and `src/mcp/tools.ts` is the tool registry. MCP tool handlers call provider *services* directly — never a `commands/` function, because those print to stdout. See [docs/mcp.md](./docs/mcp.md) for the tool list and the trade-offs behind shipping MCP inside the CLI.
 
 Ticketing and VCS/PR providers are resolved independently via `ticketProvider`/`vcsProvider` (with `platform` as a backward-compatible alias). Each provider has a typed, nested config block (`github`, `azuredevops`, `jira`); legacy flat keys are auto-mapped into those blocks on read. The provider registry (`src/config/providerRegistry.ts`) is the single source of truth for wizard prompts, `config set`, and validation. To add a provider, implement the relevant interface under `src/services/<provider>/`, add a registry entry and a `case` in the matching factory in `src/container.ts` — no command changes are needed. See [docs/adding-a-provider.md](./docs/adding-a-provider.md) for the full checklist. Provider tests belong under `tests/`, are automatically included by `npm test`, mock `fetch`, and must never contact a live repository.
 

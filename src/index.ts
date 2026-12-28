@@ -459,6 +459,16 @@ program
     await startCommand(ticketId);
   });
 
+// ── mcp ───────────────────────────────────────────────────────────────────────
+
+program
+  .command('mcp')
+  .description('Run a local Model Context Protocol server on stdio so AI agents can drive flowlane')
+  .action(async () => {
+    const { mcpCommand } = await import('./commands/mcp');
+    await mcpCommand();
+  });
+
 // ── profile ───────────────────────────────────────────────────────────────────
 
 const profileCmd = program
